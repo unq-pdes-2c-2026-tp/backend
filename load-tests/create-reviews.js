@@ -16,9 +16,11 @@ export default function (data) {
   const userToken = createUserAndLogin();
   const selectedPackage = pickRandom(data.packages, 'package');
   const purchase = postJson('/api/purchases/', { package: selectedPackage.id }, userToken);
+  const score = (__VU - 1 + __ITER) % 11;
+
   postJson('/api/reviews/', {
     package_purchase: purchase.id,
-    score: Math.floor(Math.random() * 11),
-    review: `Randomized load-test review ${Date.now().toString(36)}`,
+    score,
+    review: `Load-test review ${Date.now().toString(36)}`,
   }, userToken);
 }

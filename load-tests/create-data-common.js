@@ -1,7 +1,12 @@
 import http from 'k6/http';
 import { check } from 'k6';
 
-export const baseUrl = (__ENV.BASE_URL || 'http://localhost:4000').replace(/\/+$/, '');
+const configuredBaseUrl = __ENV.BASE_URL || 'http://localhost:4000';
+let baseUrlEnd = configuredBaseUrl.length;
+while (baseUrlEnd > 0 && configuredBaseUrl[baseUrlEnd - 1] === '/') {
+  baseUrlEnd -= 1;
+}
+export const baseUrl = configuredBaseUrl.slice(0, baseUrlEnd);
 
 const adminEmail = __ENV.LOAD_TEST_ADMIN_EMAIL || 'admin@gmail.com';
 const adminPassword = __ENV.LOAD_TEST_ADMIN_PASSWORD || 'admin';
