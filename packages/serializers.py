@@ -5,6 +5,7 @@ from django.db import transaction
 from requests import Response
 from rest_framework import serializers
 from rest_framework.validators import UniqueValidator
+from opentelemetry import trace
 
 from packages.flight_api_client import FlightAPIClient
 from packages.models import (
@@ -18,6 +19,7 @@ from packages.models import (
 )
 from users.serializers import UserLiteSerializer
 
+tracer = trace.get_tracer(__name__)
 logger = logging.getLogger(__name__)
 
 
@@ -237,16 +239,19 @@ class PackagePurchaseSerializer(serializers.ModelSerializer):
         package: Package = validated_data["package"]
         validated_data["price"] = package.price
         user = validated_data["user"]
-        client = FlightAPIClient()
-        logger.info(
-            f"Buying outbound and return flights for user {user.email} package {package.name}"
-        )
-        # Compra vuelo de ida
-        self._buy_flight(client, package.outbound_flight_id, user.name, user.email)
-        # Compra vuelo de vuelta
-        self._buy_flight(client, package.return_flight_id, user.name, user.email)
-
-        return super().create(validated_data)
+        with tracer.start_as_current_span("flights save") as vuelos_span:
+            vuelos_span.set_attribute("outbound_flight_id", package.outbound_flight_id)
+            vuelos_span.set_attribute("return_flight_id", package.return_flight_id)
+            client = FlightAPIClient()
+            logger.info(
+                f"Buying outbound and return flights for user {user.email} package {package.name}"
+            )
+            # Compra vuelo de ida
+            self._buy_flight(client, package.outbound_flight_id, user.name, user.email)
+            # Compra vuelo de vuelta
+            self._buy_flight(client, package.return_flight_id, user.name, user.email)
+        with tracer.start_as_current_span("save purchase"):
+            return super().create(validated_data)
 
 
 class SpenderSerializer(serializers.Serializer):

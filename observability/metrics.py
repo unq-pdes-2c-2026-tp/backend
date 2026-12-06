@@ -10,7 +10,7 @@ from django.conf import settings
 def configure_metrics():
     resource = Resource.create(
         {
-            "service.name": "ctv-metrics",
+            "service.name": "ctv",
             "service.version": "1.0.0",
         }
     )
@@ -32,7 +32,7 @@ def configure_metrics():
 
     metrics.set_meter_provider(provider)
 
-    return metrics.get_meter("ctv-metrics")
+    return metrics.get_meter("ctv")
 
 
 meter = configure_metrics()
