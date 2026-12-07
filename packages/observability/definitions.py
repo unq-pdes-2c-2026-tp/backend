@@ -12,3 +12,4 @@ flights_api_errors = meter.create_counter(
 )
 agency_creation_count = meter.create_counter("agency_creation_count")
 package_creation_count = meter.create_counter("package_creation_count")
+purchase_creation_count = meter.create_counter("purchase_creation_count")

@@ -17,6 +17,7 @@ from packages.models import (
     PackageReview,
     City,
 )
+from packages.observability.definitions import purchase_creation_count
 from users.serializers import UserLiteSerializer
 
 tracer = trace.get_tracer(__name__)
@@ -186,7 +187,9 @@ class PackageReviewLiteSerializer(serializers.ModelSerializer):
 
 
 class PackagePurchaseSerializer(serializers.ModelSerializer):
-    package = serializers.PrimaryKeyRelatedField(queryset=Package.objects.all())
+    package = serializers.PrimaryKeyRelatedField(
+        queryset=Package.objects.select_related("hotel__city").all()
+    )
     package_detail = PackageSerializer(source="package", read_only=True)
     user = serializers.PrimaryKeyRelatedField(read_only=True)
     user_detail = UserLiteSerializer(source="user", read_only=True)
@@ -251,6 +254,7 @@ class PackagePurchaseSerializer(serializers.ModelSerializer):
             # Compra vuelo de vuelta
             self._buy_flight(client, package.return_flight_id, user.name, user.email)
         with tracer.start_as_current_span("save purchase"):
+            purchase_creation_count.add(1, {"city": package.hotel.city.name})
             return super().create(validated_data)
 
 

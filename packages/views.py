@@ -249,7 +249,9 @@ class PackagePurchaseViewSet(
     GenericViewSet,
 ):
     queryset = (
-        PackagePurchase.objects.select_related("package", "package__agency", "user")
+        PackagePurchase.objects.select_related(
+            "package", "package__hotel__city", "package__agency", "user"
+        )
         .prefetch_related("packagereview_set")
         .annotate(
             package_avg_score=Avg("package__packagepurchase__packagereview__score"),
