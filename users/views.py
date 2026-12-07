@@ -17,7 +17,11 @@ from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet
 
 from users.managers import UserManager
-from users.observability.definitions import user_login_count, user_failed_login_count
+from users.observability.definitions import (
+    user_login_count,
+    user_failed_login_count,
+    user_creation_count,
+)
 from users.serializers import (
     UserSerializer,
     LoginSerializer,
@@ -36,7 +40,9 @@ class UserViewSet(ModelViewSet):
 
     def perform_create(self, serializer):
         manager: UserManager = User.objects
-        manager.create_user(**serializer.validated_data)
+        user = manager.create_user(**serializer.validated_data)
+        user_type_display = user.get_user_type_display()
+        user_creation_count.add(1, {"user_type": user_type_display})
 
     @action(
         detail=False,
