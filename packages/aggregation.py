@@ -9,6 +9,7 @@ def aggregate_package_purchase(
     expression: Func,
     dimension_model: type[Model],
     result_key: str,
+    limit: int = 5,
 ) -> list[dict]:
     """
     Args:
@@ -17,7 +18,7 @@ def aggregate_package_purchase(
         expression (Func): la anotación que vamos a correr
         dimension_model (type[Model]): el modelo al que pertenece la dimension, para mapear los valores
         result_key (str): la key con la que se devuelven resultados
-
+        limit (int): el limite de filas
     Returns:
         una lista de diccionarios donde una key es 'result' y la otra es dimension_name
     """
@@ -28,6 +29,7 @@ def aggregate_package_purchase(
         expression=expression,
         dimension_model=dimension_model,
         result_key=result_key,
+        limit=limit,
     )
 
 
@@ -66,6 +68,7 @@ def aggregate(
     expression: Func,
     dimension_model: type[Model],
     result_key: str,
+    limit: int = 5,
 ) -> list[dict]:
     """
     Args:
@@ -75,14 +78,14 @@ def aggregate(
         expression (Func): la anotación que vamos a correr
         dimension_model (type[Model]): el modelo al que pertenece la dimension, para mapear los valores
         result_key (str): la key con la que se devuelven resultados
-
+        limit (int): la cantidad de filas limite
     Returns:
         una lista de diccionarios donde una key es 'result' y la otra es dimension_name
     """
     top_results = (
         base_model.objects.values(dimension_field)
         .annotate(result=expression)
-        .order_by("-result")[:5]
+        .order_by("-result")[:limit]
     )
 
     results: list[dict] = []
