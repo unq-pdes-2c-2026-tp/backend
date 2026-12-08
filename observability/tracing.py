@@ -3,7 +3,6 @@ from opentelemetry import trace
 from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import (
     OTLPSpanExporter,
 )
-from opentelemetry.instrumentation.django import DjangoInstrumentor
 from opentelemetry.instrumentation.logging import LoggingInstrumentor
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
@@ -13,7 +12,7 @@ from opentelemetry.sdk.trace.export import BatchSpanProcessor
 def configure_tracing():
     resource = Resource.create(
         {
-            "service.name": "ctv-tracing",
+            "service.name": "ctv",
             "service.version": "1.0.0",
         }
     )
@@ -32,4 +31,3 @@ def configure_tracing():
     LoggingInstrumentor().instrument(
         set_logging_format=True,
     )
-    DjangoInstrumentor().instrument()

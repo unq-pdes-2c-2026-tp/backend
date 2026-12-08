@@ -4,9 +4,11 @@ from urllib.parse import urljoin
 from requests import Session
 from django.conf import settings
 
-from packages.observability.decorators import measure_time
-from packages.observability.definitions import flights_api_request_duration
-
+from packages.observability.decorators import measure_time, log_http_error_metric
+from packages.observability.definitions import (
+    flights_api_request_duration,
+    flights_api_errors,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -24,6 +26,7 @@ class FlightAPIClient:
         return self._session
 
     @measure_time(flights_api_request_duration)
+    @log_http_error_metric(flights_api_errors)
     def get_flights(self, search: str):
         logger.info(f"get_flights: {search}")
         params = {"search": search} if search else {}
@@ -36,6 +39,7 @@ class FlightAPIClient:
         return response.json()
 
     @measure_time(flights_api_request_duration)
+    @log_http_error_metric(flights_api_errors)
     def get_flight(self, flight_id: int):
         logger.info("get_flight")
         response = self.session.get(
@@ -46,6 +50,7 @@ class FlightAPIClient:
         return response.json()
 
     @measure_time(flights_api_request_duration)
+    @log_http_error_metric(flights_api_errors)
     def buy_flight(self, flight_id, user_name, user_email):
         logger.info(f"buy_flight: {flight_id} {user_name} {user_email}")
         response = self.session.post(

@@ -38,6 +38,10 @@ from packages.models import (
     PackageFavorite,
     PackageReview,
 )
+from packages.observability.definitions import (
+    agency_creation_count,
+    package_creation_count,
+)
 from packages.serializers import (
     AgencySerializer,
     HotelSerializer,
@@ -69,6 +73,10 @@ class AgencyViewSet(ModelViewSet):
     queryset = Agency.objects.all()
     serializer_class = AgencySerializer
     filterset_class = AgencyFilterSet
+
+    def perform_create(self, serializer):
+        agency_creation_count.add(1)
+        return super().perform_create(serializer)
 
     def get_permissions(self):
         base_permissions = super().get_permissions()
@@ -191,6 +199,7 @@ class PackageViewSet(ModelViewSet):
             agency = self.request.user.agency
 
         serializer.save(agency=agency)
+        package_creation_count.add(1)
 
 
 class FlightListView(APIView):
@@ -240,7 +249,9 @@ class PackagePurchaseViewSet(
     GenericViewSet,
 ):
     queryset = (
-        PackagePurchase.objects.select_related("package", "package__agency", "user")
+        PackagePurchase.objects.select_related(
+            "package", "package__hotel__city", "package__agency", "user"
+        )
         .prefetch_related("packagereview_set")
         .annotate(
             package_avg_score=Avg("package__packagepurchase__packagereview__score"),
