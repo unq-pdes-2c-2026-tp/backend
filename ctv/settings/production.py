@@ -31,3 +31,4 @@ DATABASES = {
 }
 
 INSTALLED_APPS += ["behave_django"]
+TESTING_PASSWORD = os.getenv("TESTING_PASSWORD")
